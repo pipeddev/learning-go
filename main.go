@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func main() {
+func main2() {
 	// numeros
 	entero := 10
 	decimal := 3.14
@@ -70,3 +70,64 @@ func main() {
 // complex64, complex128 -> numeros complejos | operaciones matematicas avanzadas | N + iN
 
 
+/* conditionales*/
+
+func main() {
+	// defer: se ejecuta al final de la funcion
+	defer fmt.Println("FIN")
+	// Condicional if-else
+	// Assetive / negative programming
+	edad := 20
+	if edad < 18 {
+		fmt.Println("Eres menor de edad")
+		return
+	} 
+
+	fmt.Println("Eres mayor de edad")
+
+	// Bucle for
+	for i := 0; i < 5; i++ {
+		fmt.Printf("Iteracion: %d\n", i)
+	}
+
+	// Bucle tipo while
+	n := 0
+	for n < 3 {
+		fmt.Printf("While Iteracion: %d\n", n)
+		n++
+	}
+
+	// Bucle infinito con break
+	n = 0
+	for {
+		n++
+
+		if n == 5 {
+			continue
+		}
+
+		fmt.Printf("n en bucle infinito: %d\n", n)
+
+		if n > 7 {
+			break
+		} 
+	}
+
+	// Range
+	slices := []string{"uno", "dos", "tres"}
+
+	for index, value := range slices {
+		fmt.Printf("Index: %d, Value: %s\n", index, value)
+	}
+
+	// Switch
+	valor := 2
+	switch valor {
+	case 1:
+		fmt.Println("Valor es uno")
+	case 2:
+		fmt.Println("Valor es dos")
+	default:
+		fmt.Println("Valor no es ni uno ni dos")
+	}
+}
