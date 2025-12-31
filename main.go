@@ -1,8 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"strings"
+	"sync"
+	"time"
 )
 
 func main2() {
@@ -72,7 +76,7 @@ func main2() {
 
 /* conditionales*/
 
-func main() {
+func main3() {
 	// defer: se ejecuta al final de la funcion
 	defer fmt.Println("FIN")
 	// Condicional if-else
@@ -130,4 +134,205 @@ func main() {
 	default:
 		fmt.Println("Valor no es ni uno ni dos")
 	}
+}
+
+/*Funciones*/
+
+// function classic
+//func suma(a, b int) int {
+func suma(a int, b int) int {
+	return a + b
+}
+
+// function que devuelve más de un valor.
+func dividir(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, errors.New("no se puede dividir por cero")
+	}
+
+	cociente := a / b
+	
+	return cociente, nil
+}
+
+// function con numero variable de argumentos
+func imprimirNombres(nombres ...string) {
+	for _, nombre := range nombres {
+		fmt.Println("Nombre:", nombre)
+	}
+}
+
+// Ejemplo de closure
+func contador() func() int {
+	contador := 0
+	return func() int {
+		contador++
+		return contador
+	}
+}
+
+type Rectangulo struct {
+	Ancho, Alto float64
+}
+
+func (r Rectangulo) Area() float64 {
+	return r.Ancho * r.Alto
+}
+
+func main4(){
+	resultado := suma(3, 5)
+	fmt.Println("Resultado de la suma:", resultado)
+
+	cociente, error  := dividir(10, 0)
+	if error != nil {
+		fmt.Println("Error al dividir:", error)
+	} else {
+		fmt.Println("Cociente:", cociente)
+	}
+
+	imprimirNombres("Ana", "Luis", "Carlos")
+
+	// Uso del closure
+	contar := contador()
+	fmt.Println("Contador:", contar())
+	fmt.Println("Contador:", contar())
+	fmt.Println("Contador:", contar())
+
+	rect:= Rectangulo{Ancho: 5, Alto: 10}
+	fmt.Println("Area del rectangulo:", rect.Area())
+	
+}
+
+
+/*Punteros*/
+// * -> Puntero
+// & -> Direccion de memoria
+
+func incrementar(numero *int) {
+	// NUNCA modifiques el argumento directamente
+	*numero++
+}
+
+// queremos modificar el valor original
+// 
+
+func main5() {
+	valor := 10
+	fmt.Println("Valor antes de incrementar:", valor)
+	incrementar(&valor)
+	fmt.Println("Valor despues de incrementar:", valor)
+
+	// new() -> reservar espacio en memoria para un tipo de dato
+	puntero := new(int) // puntero int inicializado en 0
+	fmt.Println("Valor del puntero:", *puntero)
+	*puntero = 42
+	fmt.Println("Valor del puntero:", *puntero)
+	
+}
+
+/*Interfaces*/
+
+// las interfaces NO se implementan al menos manualmente.
+// las interfaces se cumplen
+
+type Forma interface{
+	Area() float64
+}
+
+type Circulo struct {
+	Radio float64
+}
+
+func (c Circulo) Area() float64 {
+	return math.Pi * c.Radio * c.Radio
+}
+
+func imprimirArea(f Forma) {
+	fmt.Printf("Area: %.2f\n", f.Area())
+}
+
+func main6() {
+	c := Circulo{Radio: 5}
+	imprimirArea(c)
+}
+
+
+/* Concurrencia*/
+
+// go => lanzar una goroutine (hilo ligero)
+// GoRoutine => función que se ejecuta de manera concurrente
+// Channel => pra comunicación entre goroutines
+
+func decirHola(canal chan<- string) {
+	time.Sleep(1 * time.Second)
+
+	canal <- "Hola desde la goroutine!"
+}
+
+func imprimirMensaje(canal <-chan string) {
+	fmt.Println("Esperando mensaje...")
+	mensaje := <-canal
+	fmt.Println(mensaje)
+}
+
+func main7() {
+	canal := make(chan string)
+	
+	go decirHola(canal)
+	imprimirMensaje(canal)
+	
+	canal2 := make(chan int)
+
+	go func() {
+		for i := 0; i < 5; i++ {
+			canal2 <- i
+		}
+
+		close(canal2)
+	}()
+
+	
+
+	for num := range canal2 {
+		fmt.Println("Numero recibido:", num)
+	}
+
+
+	// Ejemplo de Mutex
+
+	var contador int
+	var mu sync.RWMutex // para reservar recursos
+
+	// Writer
+
+	go func() {
+		for i := 0; i < 5; i++ {
+			mu.Lock()
+			contador++
+			mu.Unlock()
+			time.Sleep(100 * time.Millisecond)
+		}
+	}()
+
+	// Reader
+
+	for i := 0; i < 3; i++ {
+		go func(id int) {
+			for j := 0; j < 5; j++ {
+				mu.RLock()
+				fmt.Printf("Goroutine %d - Contador: %d\n", id, contador)
+				mu.RUnlock()
+				time.Sleep(150 * time.Millisecond)
+			}
+		}(i)
+	}
+
+	time.Sleep(2 * time.Second)
+}
+
+
+/* Paquetes */
+
+func main() {
+	App()
 }
